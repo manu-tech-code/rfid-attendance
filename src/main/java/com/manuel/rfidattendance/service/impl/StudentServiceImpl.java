@@ -1,0 +1,95 @@
+package com.manuel.rfidattendance.service.impl;
+
+import com.manuel.rfidattendance.dto.StudentDTO;
+import com.manuel.rfidattendance.entity.Student;
+import com.manuel.rfidattendance.repository.StudentRepository;
+import com.manuel.rfidattendance.response.StudentResponse;
+import com.manuel.rfidattendance.service.RfidService;
+import com.manuel.rfidattendance.service.StudentService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class StudentServiceImpl implements StudentService {
+    private final StudentRepository studentRepository;
+    private final RfidService rfidService;
+
+    @Override
+    public List<StudentResponse> getStudents() {
+        List<Student> students = studentRepository.findAll();
+        return students.stream()
+                .map(student -> StudentResponse.builder()
+                        .id(student.getId())
+                        .firstName(student.getFirstName())
+                        .lastName(student.getLastName())
+                        .email(student.getEmail())
+                        .rfidCode(student.getRfid() != null ? student.getRfid().getCode() : null)
+                        .build())
+                .toList();
+    }
+
+    @Override
+    public Student addStudent(StudentDTO student) {
+        Student newStudent = Student.builder()
+                .firstName(student.firstName())
+                .lastName(student.lastName())
+                .email(student.email())
+                .build();
+        if (student.rfidId() != null)
+            newStudent.setRfid(rfidService.getRfidById(student.rfidId()));
+
+        return studentRepository.save(newStudent);
+    }
+
+    @Override
+    public Student updateStudent(Long studentId, StudentDTO studentDto) {
+        Student existingStudent = getStudentById(studentId);
+        existingStudent.setFirstName(studentDto.firstName() != null ? studentDto.firstName() : existingStudent.getFirstName());
+        existingStudent.setLastName(studentDto.lastName() != null ? studentDto.lastName() : existingStudent.getLastName());
+        existingStudent.setEmail(studentDto.email() != null ? studentDto.email() : existingStudent.getEmail());
+
+        if (studentDto.rfidId() != null)
+            existingStudent.setRfid(rfidService.getRfidById(studentDto.rfidId()));
+        return studentRepository.save(existingStudent);
+    }
+
+    @Override
+    public void deleteStudent(Long studentId) {
+        Student student = getStudentById(studentId);
+        student.setRfid(null);
+        studentRepository.save(student);
+        try {
+            studentRepository.delete(student);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public Student getStudentById(Long studentId) {
+        return studentRepository.findById(studentId).orElseThrow(
+                () -> new RuntimeException("Student not found with ID: " + studentId)
+        );
+    }
+
+    @Override
+    public void assignRfidToStudent(Long rfid, Long studentId) {
+        Student student = getStudentById(studentId);
+        student.setRfid(rfidService.getRfidById(rfid));
+        studentRepository.save(student);
+    }
+
+    @Override
+    public void removeRfidFromStudent(Long studentId) {
+        Student student = getStudentById(studentId);
+        if (student.getRfid() != null) {
+            student.setRfid(null);
+            studentRepository.save(student);
+        } else {
+            throw new RuntimeException("No RFID assigned to student with ID: " + studentId);
+        }
+    }
+}
