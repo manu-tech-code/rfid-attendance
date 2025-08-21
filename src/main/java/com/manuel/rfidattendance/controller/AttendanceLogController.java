@@ -12,7 +12,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/attendance")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class AttendanceLogController {
     private final AttendanceLogService attendanceLogService;
 

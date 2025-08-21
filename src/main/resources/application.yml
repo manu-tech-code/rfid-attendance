@@ -3,16 +3,21 @@ spring:
   application:
     name: rfid-attendance
   datasource:
-    url: jdbc:postgresql://localhost:5432/rfid_attendance_db
-    username: postgres
-    password: manuel
-    driver-class-name: org.postgresql.Driver
+    url: jdbc:sqlite:src/main/resources/db/rfid_attendance.db
+#    username: ${DB_USERNAME}
+#    password: ${DB_PASSWORD}
+    driver-class-name: org.sqlite.JDBC
+  sql:
+    init:
+        mode: always
+
   jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
     hibernate:
       ddl-auto: update
     show-sql: true
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
+#    properties:
+#      hibernate:
+#        dialect: org.hibernate.dialect.PostgreSQLDialect
 server:
   port: 8989

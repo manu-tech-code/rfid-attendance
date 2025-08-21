@@ -5,5 +5,6 @@ public record StudentDTO(
         String firstName,
         String lastName,
         String email,
-        Long rfidId) {
+        Long rfidId,
+        String rfidCode) {
 }

@@ -27,12 +27,17 @@ public class StudentServiceImpl implements StudentService {
                         .lastName(student.getLastName())
                         .email(student.getEmail())
                         .rfidCode(student.getRfid() != null ? student.getRfid().getCode() : null)
+                        .rfidId(student.getRfid() != null ? student.getRfid().getId() : null)
                         .build())
                 .toList();
     }
 
     @Override
     public Student addStudent(StudentDTO student) {
+        studentRepository.findByEmail(student.email())
+                .ifPresent(existingStudent -> {
+                    throw new RuntimeException("Student with email " + student.email() + " already exists.");
+                });
         Student newStudent = Student.builder()
                 .firstName(student.firstName())
                 .lastName(student.lastName())
@@ -51,20 +56,23 @@ public class StudentServiceImpl implements StudentService {
         existingStudent.setLastName(studentDto.lastName() != null ? studentDto.lastName() : existingStudent.getLastName());
         existingStudent.setEmail(studentDto.email() != null ? studentDto.email() : existingStudent.getEmail());
 
-        if (studentDto.rfidId() != null)
-            existingStudent.setRfid(rfidService.getRfidById(studentDto.rfidId()));
+        if (studentDto.rfidCode() != null)
+            existingStudent.setRfid(rfidService.getRfidByCode(studentDto.rfidCode()));
         return studentRepository.save(existingStudent);
     }
 
     @Override
     public void deleteStudent(Long studentId) {
         Student student = getStudentById(studentId);
-        student.setRfid(null);
-        studentRepository.save(student);
+        if (student.getRfid() != null) {
+            student.getRfid().setStudent(null); // break the reverse side if it exists
+            student.setRfid(null);
+        }
+
         try {
             studentRepository.delete(student);
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Error deleting student with id: " + studentId, e);
         }
     }
 
