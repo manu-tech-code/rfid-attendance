@@ -24,6 +24,8 @@ public class Student {
     @Column(unique = true)
     private String email;
     private String phoneNumber;
+    private String studentClass;
+    private String parentName;
 
     @OneToOne
     private Rfid rfid;
@@ -32,4 +34,5 @@ public class Student {
     private LocalDateTime createdAt;
     @UpdateTimestamp
     private LocalDateTime updatedAt;
+    private Boolean deleted = false;
 }

@@ -19,7 +19,7 @@ public class Rfid {
     private Long id;
     @Column(nullable = false, unique = true)
     private String code;
-    @OneToOne(mappedBy = "rfid", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToOne(mappedBy = "rfid", cascade = CascadeType.ALL)
     @ToString.Exclude
     private Student student;
     @CreationTimestamp

@@ -5,6 +5,8 @@ import java.time.LocalDateTime;
 public record AttendanceLogDTO(
         String rfidCode,
         LocalDateTime timeIn,
-        LocalDateTime timeOut
+        LocalDateTime timeOut,
+        double latitude,
+        double longitude
 ) {
 }

@@ -4,6 +4,7 @@ import com.manuel.rfidattendance.dto.RfidDTO;
 import com.manuel.rfidattendance.entity.Rfid;
 import com.manuel.rfidattendance.response.RfidResponse;
 import com.manuel.rfidattendance.service.RfidService;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -39,6 +40,11 @@ public class RfidController {
     @DeleteMapping("/{rfidId}")
     public ResponseEntity<String> deleteRfid(@PathVariable Long rfidId) {
         return ResponseEntity.ok(rfidService.deleteRfid(rfidId));
+    }
+
+    @GetMapping("/unassigned")
+    public ResponseEntity<List<RfidResponse>> getUnassignedRfids() {
+        return ResponseEntity.ok(rfidService.getUnassignedRfids());
     }
 
     @GetMapping("/verify/{rfid}")

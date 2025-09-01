@@ -17,5 +17,7 @@ public class AttendanceLog {
     private String rfidCode;
     private LocalDateTime timeIn;
     private LocalDateTime timeOut;
-    private LocalDateTime dateOfAttendance = timeIn;
+    private LocalDateTime dateOfAttendance = LocalDateTime.now();
+    private double longitude;
+    private double latitude;
 }

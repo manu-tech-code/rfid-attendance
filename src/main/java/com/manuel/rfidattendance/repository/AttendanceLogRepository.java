@@ -17,4 +17,8 @@ public interface AttendanceLogRepository extends JpaRepository<AttendanceLog, Lo
     Optional<AttendanceLog> findByRfidCode(String rfidCode);
 
     Optional<Object> findByRfidCodeAndTimeOutIsNotNull(String rfidCode);
+
+    Optional<AttendanceLog> findByRfidCodeEqualsAndTimeOutIsNull(String rfidCode);
+
+    Optional<Object> findByRfidCodeEqualsAndTimeOutIsNotNull(String rfidCode);
 }

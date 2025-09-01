@@ -19,15 +19,19 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public List<StudentResponse> getStudents() {
-        List<Student> students = studentRepository.findAll();
+        List<Student> students = studentRepository.findAllByDeletedIsNullOrDeletedIsFalse();
         return students.stream()
                 .map(student -> StudentResponse.builder()
                         .id(student.getId())
                         .firstName(student.getFirstName())
                         .lastName(student.getLastName())
                         .email(student.getEmail())
+                        .phoneNumber(student.getPhoneNumber())
                         .rfidCode(student.getRfid() != null ? student.getRfid().getCode() : null)
                         .rfidId(student.getRfid() != null ? student.getRfid().getId() : null)
+                        .studentClass(student.getStudentClass())
+                        .parentName(student.getParentName())
+                        .deleted(student.getDeleted())
                         .build())
                 .toList();
     }
@@ -42,6 +46,9 @@ public class StudentServiceImpl implements StudentService {
                 .firstName(student.firstName())
                 .lastName(student.lastName())
                 .email(student.email())
+                .phoneNumber(student.phoneNumber())
+                .studentClass(student.studentClass())
+                .parentName(student.parentName())
                 .build();
         if (student.rfidId() != null)
             newStudent.setRfid(rfidService.getRfidById(student.rfidId()));
@@ -55,6 +62,9 @@ public class StudentServiceImpl implements StudentService {
         existingStudent.setFirstName(studentDto.firstName() != null ? studentDto.firstName() : existingStudent.getFirstName());
         existingStudent.setLastName(studentDto.lastName() != null ? studentDto.lastName() : existingStudent.getLastName());
         existingStudent.setEmail(studentDto.email() != null ? studentDto.email() : existingStudent.getEmail());
+        existingStudent.setPhoneNumber(studentDto.phoneNumber() != null ? studentDto.phoneNumber() : existingStudent.getPhoneNumber());
+        existingStudent.setStudentClass(studentDto.studentClass() != null ? studentDto.studentClass() : existingStudent.getStudentClass());
+        existingStudent.setParentName(studentDto.parentName() != null ? studentDto.parentName() : existingStudent.getParentName());
 
         if (studentDto.rfidCode() != null)
             existingStudent.setRfid(rfidService.getRfidByCode(studentDto.rfidCode()));
@@ -67,10 +77,11 @@ public class StudentServiceImpl implements StudentService {
         if (student.getRfid() != null) {
             student.getRfid().setStudent(null); // break the reverse side if it exists
             student.setRfid(null);
+            student.setDeleted(true);
         }
 
         try {
-            studentRepository.delete(student);
+            studentRepository.save(student);
         } catch (Exception e) {
             throw new RuntimeException("Error deleting student with id: " + studentId, e);
         }
@@ -99,5 +110,15 @@ public class StudentServiceImpl implements StudentService {
         } else {
             throw new RuntimeException("No RFID assigned to student with ID: " + studentId);
         }
+    }
+
+    @Override
+    public List<Student> getUnassignedRfidStudents() {
+        return studentRepository.findAllByRfidIsNull();
+    }
+
+    @Override
+    public List<Student> getAssignedRfidStudents() {
+        return studentRepository.findAllByRfidIdIsNotNull();
     }
 }

@@ -64,12 +64,22 @@ public class RfidServiceImpl implements RfidService {
 
     @Override
     public Rfid getRfidByCode(String rfidCode) {
-        return rfidRepository.findByCode(rfidCode).orElseThrow(() -> new RuntimeException("RFID not found with ID: " + rfidCode));
+        return rfidRepository.findByCode(rfidCode).orElse(null);
+    }
+
+    @Override
+    public List<RfidResponse> getUnassignedRfids() {
+        return rfidRepository.findAllByStudentIsNull().stream().map(
+                rfid -> RfidResponse.builder()
+                        .id(rfid.getId())
+                        .code(rfid.getCode())
+                        .studentName(null)
+                        .build()).toList();
     }
 
     private Rfid getRfid(Long rfidId) {
         return rfidRepository.findById(rfidId)
-                .orElseThrow(() -> new RuntimeException("RFID not found with ID: " + rfidId));
+                .orElse(null);
     }
 
     @Override

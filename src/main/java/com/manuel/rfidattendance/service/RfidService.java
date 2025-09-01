@@ -16,4 +16,6 @@ public interface RfidService extends RFIDVerification {
     Rfid getRfidById(Long id);
 
     Rfid getRfidByCode(String rfidCode);
+
+    List<RfidResponse> getUnassignedRfids();
 }

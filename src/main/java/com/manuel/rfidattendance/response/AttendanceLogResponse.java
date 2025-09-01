@@ -15,6 +15,11 @@ public class AttendanceLogResponse {
     private String studentFirstName;
     private String studentLastName;
     private String studentEmail;
+    private String studentPhoneNumber;
+    private String studentClass;
     private LocalDateTime timeIn;
     private LocalDateTime timeOut;
+    private double latitude;
+    private double longitude;
+
 }
